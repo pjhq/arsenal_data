@@ -4,7 +4,10 @@ function withoutUpdatedDate(content: string): string {
 
 export async function writeGeneratedFile(filePath: string, content: string): Promise<boolean> {
   const file = Bun.file(filePath);
-  if ((await file.exists()) && withoutUpdatedDate(await file.text()) === withoutUpdatedDate(content)) {
+  if (
+    (await file.exists()) &&
+    withoutUpdatedDate(await file.text()) === withoutUpdatedDate(content)
+  ) {
     return false;
   }
 

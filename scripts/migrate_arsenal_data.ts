@@ -31,7 +31,7 @@ async function findJsonFiles(dir: string): Promise<string[]> {
 }
 
 async function prepareMigration(roots: readonly string[]): Promise<MigrationEntry[]> {
-  const sourcePaths = (await Promise.all(roots.map(findJsonFiles))).flat().sort();
+  const sourcePaths = (await Promise.all(roots.map(findJsonFiles))).flat().toSorted();
   const migration: MigrationEntry[] = [];
 
   for (const sourcePath of sourcePaths) {
@@ -46,7 +46,7 @@ async function prepareMigration(roots: readonly string[]): Promise<MigrationEntr
       parsed = JSON.parse(sourceText);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`${sourcePath}: invalid JSON: ${message}`);
+      throw new Error(`${sourcePath}: invalid JSON: ${message}`, { cause: error });
     }
 
     if (!Array.isArray(parsed)) {
@@ -72,7 +72,10 @@ export async function migrateArsenalData(roots: readonly string[]): Promise<Migr
     try {
       await Bun.write(temporaryPath, entry.csvText);
       const converted = parseClassnameData(await Bun.file(temporaryPath).text(), temporaryPath);
-      if (converted.length !== entry.classnames.length || converted.some((value, index) => value !== entry.classnames[index])) {
+      if (
+        converted.length !== entry.classnames.length ||
+        converted.some((value, index) => value !== entry.classnames[index])
+      ) {
         throw new Error(`Converted data does not match source: ${entry.sourcePath}`);
       }
       await rename(temporaryPath, entry.targetPath);

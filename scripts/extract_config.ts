@@ -14,7 +14,8 @@ function extractClassNames(filePath: string): string[] {
 
     // Find all classes with scope = 2 directly
     // This regex pattern looks for class definitions followed by content with scope = 2
-    const scopeClassPattern = /class\s+([A-Za-z0-9_]+)(?:\s*:\s*[A-Za-z0-9_]+)?\s*\{(?:(?!\bclass\s+[A-Za-z0-9_]+(?:\s*:\s*[A-Za-z0-9_]+)?\s*\{).)*?\bscope\s*=\s*2\b/gs;
+    const scopeClassPattern =
+      /class\s+([A-Za-z0-9_]+)(?:\s*:\s*[A-Za-z0-9_]+)?\s*\{(?:(?!\bclass\s+[A-Za-z0-9_]+(?:\s*:\s*[A-Za-z0-9_]+)?\s*\{).)*?\bscope\s*=\s*2\b/gs;
 
     let match;
     while ((match = scopeClassPattern.exec(content)) !== null) {
@@ -22,6 +23,7 @@ function extractClassNames(filePath: string): string[] {
 
       // Skip base classes and config sections
       if (
+        className === undefined ||
         className === "ItemCore" ||
         className === "InventoryItem_Base_F" ||
         className === "HeadgearItem" ||
@@ -54,13 +56,12 @@ function extractClassNames(filePath: string): string[] {
 
 // If run directly
 if (import.meta.main) {
-  const args = Bun.argv.slice(2);
-  if (args.length === 0) {
+  const filePath = Bun.argv[2];
+  if (filePath === undefined) {
     console.error("Please provide a path to config.cpp");
     process.exit(1);
   }
 
-  const filePath = args[0];
   const classes = extractClassNames(filePath);
   console.log(classes.join("\n"));
 }

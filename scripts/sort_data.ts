@@ -1,6 +1,10 @@
 import { readdir } from "node:fs/promises";
 import * as path from "node:path";
-import { isClassnameDataFile, parseClassnameData, serializeClassnameData } from "./classname_data.ts";
+import {
+  isClassnameDataFile,
+  parseClassnameData,
+  serializeClassnameData
+} from "./classname_data.ts";
 
 const repoRoot = path.resolve(import.meta.dir, "..");
 const dataArsenalDir = path.join(repoRoot, "data_arsenal");
@@ -17,11 +21,11 @@ function findDuplicates(values: string[]): string[] {
   return [...counts.entries()]
     .filter(([, count]) => count > 1)
     .map(([value]) => value)
-    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    .toSorted((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 }
 
 function sortAlphabetically(values: string[]): string[] {
-  return [...values].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+  return values.toSorted((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 }
 
 async function getClassnameFilesUnder(dir: string): Promise<string[]> {
@@ -48,7 +52,9 @@ async function getClassnameFilesUnder(dir: string): Promise<string[]> {
   return result;
 }
 
-async function processClassnameFile(filePath: string): Promise<{ changed: boolean } | { skipped: true } | { failed: true; reason: string }> {
+async function processClassnameFile(
+  filePath: string
+): Promise<{ changed: boolean } | { skipped: true } | { failed: true; reason: string }> {
   try {
     const exists = await Bun.file(filePath).exists();
     if (!exists) return { skipped: true };
@@ -111,6 +117,8 @@ if (import.meta.main) {
   }
 
   const durationMs = Date.now() - started;
-  console.log(`Processed ${processed} files (${changed} updated, ${skipped} skipped, ${failed} failed) in ${durationMs}ms`);
+  console.log(
+    `Processed ${processed} files (${changed} updated, ${skipped} skipped, ${failed} failed) in ${durationMs}ms`
+  );
   if (failed > 0) process.exitCode = 1;
 }

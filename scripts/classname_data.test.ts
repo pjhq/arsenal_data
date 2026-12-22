@@ -2,13 +2,19 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
-import { isClassnameDataFile, parseClassnameData, serializeClassnameData } from "./classname_data.ts";
+import {
+  isClassnameDataFile,
+  parseClassnameData,
+  serializeClassnameData
+} from "./classname_data.ts";
 import { migrateArsenalData } from "./migrate_arsenal_data.ts";
 
 const temporaryDirectories: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(temporaryDirectories.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(
+    temporaryDirectories.splice(0).map((dir) => rm(dir, { recursive: true, force: true }))
+  );
 });
 
 describe("classname data", () => {

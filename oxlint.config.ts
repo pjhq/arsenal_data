@@ -1,12 +1,19 @@
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
-  plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "jsdoc", "node", "promise"],
-  categories: {
-    perf: "error"
+  plugins: ["typescript", "unicorn", "oxc", "import", "node", "promise"],
+  options: {
+    typeAware: true,
+    typeCheck: true,
+    reportUnusedDisableDirectives: "warn"
   },
-  ignorePatterns: ["node_modules", "**/*.cpp"],
+  categories: {
+    correctness: "error",
+    suspicious: "error",
+    perf: "warn"
+  },
   rules: {
     "eslint/no-await-in-loop": "allow"
-  }
+  },
+  ignorePatterns: ["node_modules", "dist", "out"]
 });

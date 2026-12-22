@@ -65,29 +65,7 @@ function printDuplicates(data: string[]): void {
 }
 
 function sortData(data: string[]): string[] {
-  return data.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-async function _compareWithFile(data: string[], compareFilePath: string): Promise<void> {
-  try {
-    const compareFileContent = await Bun.file(compareFilePath).text();
-    const compareData = (await JSON.parse(compareFileContent)) as string[];
-
-    const missingItems = compareData.filter((item: string) => !data.some((dataItem: string) => dataItem.toLowerCase() === item.toLowerCase()));
-
-    if (missingItems.length > 0) {
-      console.log("\nStrings missing from combined data:");
-      missingItems.forEach((item: string) => {
-        console.log(item);
-      });
-    } else {
-      console.log("No missing strings found.");
-    }
-  } catch (error) {
-    console.error(`Error reading or parsing compare file: ${compareFilePath}`);
-    console.error(error);
-  }
+  return data.toSorted((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 }
 
 async function writeToFile(data: string[], prefix: string): Promise<void> {
@@ -139,7 +117,7 @@ _Arsenal enableVehicleCargo false;
     for (const [filePath, content] of [
       [sqfFileInit, sqfContentInit],
       [sqfFileExec, sqfContentExec]
-    ]) {
+    ] as const) {
       const written = await writeGeneratedFile(filePath, content);
       console.log(`${written ? "Data written to file" : "Unchanged, skipped"}: ${filePath}`);
     }
@@ -176,7 +154,9 @@ const resolvedDataPath = path.join(repoRoot, dataPath);
 
 if (values.all) {
   try {
-    const folders = (await readdir(resolvedDataPath, { withFileTypes: true })).filter((entry) => entry.isDirectory());
+    const folders = (await readdir(resolvedDataPath, { withFileTypes: true })).filter((entry) =>
+      entry.isDirectory()
+    );
     const units = await Promise.all(
       folders.map(async (folder) => ({
         name: folder.name,
@@ -213,5 +193,7 @@ if (values.all) {
   data = sortData(data);
   await writeToFile(data, values.unit);
 } else {
-  throw new Error("Missing --unit (-u) argument specifying the unit folder under data_arsenal, or use --all (-a) to process all units");
+  throw new Error(
+    "Missing --unit (-u) argument specifying the unit folder under data_arsenal, or use --all (-a) to process all units"
+  );
 }

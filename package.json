@@ -9,16 +9,15 @@
     "migrate-arsenal-data": "bun run --bun scripts/migrate_arsenal_data.ts",
     "sort-data": "bun run --bun scripts/sort_data.ts",
     "test": "bun test",
-    "check": "oxlint --type-aware --type-check && oxfmt --check",
-    "lint": "oxlint --type-aware --type-check --fix",
-    "format": "oxfmt --write"
+    "check": "oxlint --threads=4 --type-aware --type-check && oxfmt --threads=4 --check",
+    "lint": "oxlint --threads=4 --type-aware --type-check --fix",
+    "format": "oxfmt --threads=4 --write"
   },
-  "dependencies": {},
   "devDependencies": {
-    "@types/bun": "^1.4.3",
-    "oxfmt": "^0.72.0",
-    "oxlint": "^1.87.0",
-    "oxlint-tsgolint": "^7.0.2003",
-    "typescript": "^7.0.2"
+    "@types/bun": "1.5.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "~7.0.2"
   }
 }

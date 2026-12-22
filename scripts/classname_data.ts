@@ -33,7 +33,10 @@ export function parseClassnameData(text: string, source = "classname data"): str
   });
 }
 
-export function serializeClassnameData(classnames: readonly string[], source = "classname data"): string {
+export function serializeClassnameData(
+  classnames: readonly string[],
+  source = "classname data"
+): string {
   for (const [index, classname] of classnames.entries()) {
     if (!CLASSNAME_PATTERN.test(classname)) {
       throw validationError(source, index + 1, `invalid classname ${JSON.stringify(classname)}`);
